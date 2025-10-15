@@ -21,6 +21,7 @@ type Message = {
 const ChatBot = () => {
    const [messages, setMessages] = useState<Message[]>([]);
    const [isBotTyping, setIsBotTyping] = useState(false);
+   const [error, setError] = useState("");
    const lastMessageRef = useRef<HTMLDivElement | null>(null);
    const conversationID = useRef(crypto.randomUUID());
    const { register, handleSubmit, reset, formState } = useForm<FormData>();
@@ -30,15 +31,25 @@ const ChatBot = () => {
    }, [messages]);
 
    const onSubmit = async ({ prompt }: FormData) => {
-      setMessages((prev) => [...prev, { content: prompt, role: "user" }]);
-      setIsBotTyping(true);
-      reset({ prompt: "" });
-      const { data } = await axios.post<ChatResponse>("/api/chat", {
-         prompt,
-         conversationId: conversationID.current,
-      });
-      setMessages((prev) => [...prev, { content: data.message, role: "bot" }]);
-      setIsBotTyping(false);
+      try {
+         setMessages((prev) => [...prev, { content: prompt, role: "user" }]);
+         setIsBotTyping(true);
+         setError("");
+         reset({ prompt: "" });
+         const { data } = await axios.post<ChatResponse>("/api/chat", {
+            prompt,
+            conversationId: conversationID.current,
+         });
+         setMessages((prev) => [
+            ...prev,
+            { content: data.message, role: "bot" },
+         ]);
+      } catch (error) {
+         console.error(error);
+         setError("Something went wrong. Please try again.");
+      } finally {
+         setIsBotTyping(false);
+      }
    };
 
    const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -80,6 +91,7 @@ const ChatBot = () => {
                   <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.4s]"></div>
                </div>
             )}
+            {error && <p className="text-red-500">{error}</p>}
          </div>
          <form
             onSubmit={handleSubmit(onSubmit)}
