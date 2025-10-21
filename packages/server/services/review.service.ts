@@ -5,4 +5,15 @@ export const reviewService = {
    async getReviews(productId: number): Promise<Review[]> {
       return reviewRepository.getReviews(productId);
    },
+
+   async summarizeReviews(productId: number): Promise<string> {
+      //Get the last 10 reviews
+      const reviews = await reviewRepository.getReviews(productId, 10);
+      const joinedReviews = reviews
+         .map((review) => review.content)
+         .join("\n\n");
+      //Send the reviews to a LLM
+      const summary = "Placeholder summary of reviews";
+      return summary;
+   },
 };
