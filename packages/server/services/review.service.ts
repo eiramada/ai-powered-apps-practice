@@ -1,5 +1,6 @@
 import { type Review } from "../generated/prisma";
 import { llmClient } from "../llm/client";
+import template from "../prompts/summarize-reviews.txt";
 import { reviewRepository } from "../repositories/review.repository";
 
 export const reviewService = {
@@ -13,8 +14,7 @@ export const reviewService = {
          .map((review) => review.content)
          .join("\n\n");
 
-      const prompt = `Summarize the following customer reviews into a short paragraph highlighting key themes, both positive and negative: \n\n
-              ${joinedReviews}`;
+      const prompt = template.replace("{{reviews}}", joinedReviews);
 
       const response = await llmClient.generateText({
          model: "gpt-4.1",
